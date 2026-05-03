@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Агроусадьба «У родника» — UX Analysis & User Flow</title>
+<meta name="description" content="UI/UX анализ сайта urodnika.ru: целевая аудитория, User Flow, точки выпадения, CTA-рекомендации">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --muted: #64748b;
+    --blue: #2563eb;
+    --blue-light: #eff6ff;
+    --blue-border: #bfdbfe;
+    --green: #15803d;
+    --green-light: #dcfce7;
+    --green-border: #86efac;
+    --orange: #c2410c;
+    --orange-light: #ffedd5;
+    --purple: #6b21a8;
+    --purple-light: #f3e8ff;
+    --purple-border: #d8b4fe;
+    --red: #b91c1c;
+    --red-light: #fee2e2;
+    --red-border: #fca5a5;
+    --yellow-light: #fef9c3;
+    --yellow-border: #fde68a;
+    --dark: #1e293b;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    background: var(--dark);
+    color: #fff;
+    padding: 28px 24px 24px;
+    text-align: center;
+  }
+  .site-header .eyebrow {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #94a3b8;
+    margin-bottom: 8px;
+  }
+  .site-header h1 {
+    font-size: clamp(20px, 4vw, 32px);
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .site-header .subtitle {
+    font-size: 14px;
+    color: #94a3b8;
+  }
+  .site-header .meta {
+    margin-top: 14px;
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .meta-chip {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: #cbd5e1;
+  }
+
+  /* ── TABS ── */
+  .tabs-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--surface);
+    border-bottom: 2px solid var(--border);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .tabs {
+    display: flex;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 16px;
+    overflow-x: auto;
+    gap: 2px;
+  }
+  .tab {
+    flex-shrink: 0;
+    padding: 14px 18px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .tab:hover { color: var(--text); background: var(--bg); }
+  .tab.active { color: var(--blue); border-bottom-color: var(--blue); background: var(--blue-light); }
+
+  /* ── PANELS ── */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .wrapper {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 16px 64px;
+  }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  /* ── PERSONA CARDS ── */
+  .personas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .persona-card {
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    transition: box-shadow 0.2s;
+  }
+  .persona-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+  .persona-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .persona-avatar {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .persona-name { font-size: 16px; font-weight: 700; }
+  .persona-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .trait-label {
+    font-size: 10px; font-weight: 700; color: #94a3b8;
+    text-transform: uppercase; letter-spacing: 0.6px;
+    margin-top: 12px; margin-bottom: 5px;
+  }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 5px; }
+  .tag {
+    font-size: 11px; padding: 3px 9px;
+    border-radius: 20px; font-weight: 500;
+  }
+  .tag-blue { background: var(--blue-light); color: var(--blue); }
+  .tag-green { background: var(--green-light); color: var(--green); }
+  .tag-orange { background: var(--orange-light); color: var(--orange); }
+  .tag-purple { background: var(--purple-light); color: var(--purple); }
+  .trait-text { font-size: 13px; color: #475569; line-height: 1.5; }
+
+  /* ── PAIN/NEED GRID ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 18px;
+    border: 1px solid var(--border);
+  }
+  .card h4 {
+    font-size: 13px; font-weight: 700;
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .pain-item {
+    display: flex; gap: 8px;
+    margin-bottom: 9px;
+    font-size: 13px; color: #475569; line-height: 1.4;
+    align-items: flex-start;
+  }
+  .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    margin-top: 6px; flex-shrink: 0;
+  }
+
+  /* ── FLOW ── */
+  .flow-container { overflow-x: auto; padding-bottom: 8px; }
+
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    padding: 12px 16px; background: #f8fafc;
+    border-radius: 10px; margin-bottom: 20px;
+    border: 1px solid var(--border);
+  }
+  .legend-item { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #475569; }
+  .legend-box { width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid; }
+
+  .flow { display: flex; flex-direction: column; align-items: center; gap: 0; min-width: 680px; }
+
+  .row { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 4px 0; }
+
+  .node {
+    border-radius: 10px; padding: 10px 14px;
+    font-size: 12px; font-weight: 600; text-align: center;
+    min-width: 130px; max-width: 160px; line-height: 1.3;
+    border: 2px solid transparent;
+  }
+  .node-sub { font-size: 10px; opacity: 0.7; margin-top: 3px; font-weight: 400; }
+
+  .node-entry  { background: var(--dark); color: #fff; border-color: var(--dark); }
+  .node-page   { background: var(--blue-light); color: var(--blue); border-color: var(--blue-border); }
+  .node-dec    { background: var(--yellow-light); color: #854d0e; border-color: var(--yellow-border); }
+  .node-cta    { background: var(--green-light); color: var(--green); border-color: var(--green-border); }
+  .node-exit   { background: var(--red-light); color: var(--red); border-color: var(--red-border); font-size: 11px; }
+  .node-action { background: var(--purple-light); color: var(--purple); border-color: var(--purple-border); }
+  .node-win    { background: #bbf7d0; color: #14532d; border-color: #4ade80; min-width: 200px; max-width: 240px; }
+
+  .arr { color: #94a3b8; font-size: 20px; display: flex; align-items: center; }
+  .arr-down { color: #94a3b8; font-size: 18px; text-align: center; margin: 2px 0; }
+  .arr-label { font-size: 10px; color: #94a3b8; text-align: center; }
+
+  .col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+
+  /* ── DROPS ── */
+  .drop-list { display: flex; flex-direction: column; gap: 10px; }
+  .drop-item {
+    display: flex; gap: 14px; align-items: flex-start;
+    background: var(--surface); border-radius: 12px;
+    padding: 16px 18px; border: 1px solid var(--border);
+    transition: box-shadow 0.2s;
+  }
+  .drop-item:hover { box-shadow: 0 3px 14px rgba(0,0,0,0.07); }
+  .drop-num { font-size: 28px; font-weight: 800; color: #e2e8f0; flex-shrink: 0; line-height: 1; }
+  .drop-body {}
+  .drop-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+  .drop-desc { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .severity {
+    display: inline-block; font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    padding: 2px 8px; border-radius: 4px; margin-bottom: 6px;
+  }
+  .sev-high { background: var(--red-light); color: var(--red); }
+  .sev-med  { background: var(--orange-light); color: var(--orange); }
+  .sev-low  { background: var(--yellow-light); color: #854d0e; }
+
+  /* ── NOTES ── */
+  .note-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+  }
+  .note-card {
+    background: var(--surface); border-radius: 12px;
+    padding: 18px; border: 1px solid var(--border);
+    border-left: 4px solid;
+  }
+  .note-card h4 { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+  .note-card p { font-size: 13px; color: #475569; line-height: 1.6; }
+  .note-card ul { font-size: 13px; color: #475569; line-height: 1.7; padding-left: 18px; }
+
+  /* ── FOOTER ── */
+  .site-footer {
+    background: var(--dark); color: #64748b;
+    text-align: center; padding: 20px;
+    font-size: 12px; margin-top: 40px;
+  }
+  .site-footer a { color: #94a3b8; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="eyebrow">UI/UX Analysis · 2026</div>
+  <h1>Агроусадьба «У родника»</h1>
+  <div class="subtitle">Анализ целевой аудитории, User Flow и точек выпадения</div>
+  <div class="meta">
+    <span class="meta-chip">🌐 urodnika.ru</span>
+    <span class="meta-chip">📍 Калужская область, р. Угра</span>
+    <span class="meta-chip">🎯 Эко-туризм · База отдыха</span>
+    <span class="meta-chip">📅 Май 2026</span>
+  </div>
+</header>
+
+<!-- TABS -->
+<div class="tabs-wrap">
+  <div class="tabs">
+    <button class="tab active" onclick="show('personas', this)">👤 Аудитория</button>
+    <button class="tab" onclick="show('flow', this)">🗺 User Flow</button>
+    <button class="tab" onclick="show('drops', this)">⚠️ Точки выпадения</button>
+    <button class="tab" onclick="show('notes', this)">💡 Аналитика</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     TAB 1 — АУДИТОРИЯ
+════════════════════════════════════════════════ -->
+<div id="personas" class="panel active">
+<div class="wrapper">
+
+  <p class="section-title">Сегменты целевой аудитории</p>
+  <div class="personas">
+
+    <div class="persona-card">
+      <div class="persona-header">
+        <div class="persona-avatar" style="background:#dbeafe">🏕️</div>
+        <div>
+          <div class="persona-name">Семья с детьми</div>
+          <div class="persona-sub">Первичный сегмент · Москва / Калуга</div>
+        </div>
+      </div>
+      <div class="trait-label">Демография</div>
+      <div class="tag-row">
+        <span class="tag tag-blue">30–48 лет</span>
+        <span class="tag tag-blue">1–3 ребёнка</span>
+        <span class="tag tag-blue">средний доход</span>
+        <span class="tag tag-blue">машина есть</span>
+      </div>
+      <div class="trait-label">Интересы</div>
+      <div class="tag-row">
+        <span class="tag tag-green">Природа</span>
+        <span class="tag tag-green">Рыбалка</span>
+        <span class="tag tag-green">Выходные за городом</span>
+        <span class="tag tag-green">Безопасный отдых</span>
+      </div>
+      <div class="trait-label">Цель на сайте</div>
+      <div class="trait-text">Найти доступный уютный домик у воды на выходные или каникулы. Убедиться, что безопасно для детей и есть чем заняться.</div>
+      <div class="trait-label">Боль</div>
+      <div class="trait-text">Дорогие курорты, усталость от городского шума. Сложно найти место, где природа + активности + безопасность в одном.</div>
+      <div class="trait-label">Цикл решения</div>
+      <div class="trait-text">3–7 дней. Советуется с партнёром, читает отзывы, сравнивает 2–3 варианта.</div>
+    </div>
+
+    <div class="persona-card">
+      <div class="persona-header">
+        <div class="persona-avatar" style="background:#dcfce7">🚣</div>
+        <div>
+          <div class="persona-name">Активный турист</div>
+          <div class="persona-sub">Вторичный сегмент · Москва</div>
+        </div>
+      </div>
+      <div class="trait-label">Демография</div>
+      <div class="tag-row">
+        <span class="tag tag-green">22–40 лет</span>
+        <span class="tag tag-green">компания 3–8 чел.</span>
+        <span class="tag tag-green">мобильный</span>
+      </div>
+      <div class="trait-label">Интересы</div>
+      <div class="tag-row">
+        <span class="tag tag-blue">Сплавы</span>
+        <span class="tag tag-blue">Походы</span>
+        <span class="tag tag-blue">Джиппинг</span>
+        <span class="tag tag-blue">Фото / видео</span>
+      </div>
+      <div class="trait-label">Цель на сайте</div>
+      <div class="trait-text">Проверить расписание сплавов, цены, наличие мест. Быстро решить, брать ли с собой снаряжение.</div>
+      <div class="trait-label">Боль</div>
+      <div class="trait-text">Слабая информация о расписании, непонятные цены, нет онлайн-брони — нужно звонить.</div>
+      <div class="trait-label">Цикл решения</div>
+      <div class="trait-text">1–2 дня, импульсивнее. Ищет со смартфона, решение принимает быстро.</div>
+    </div>
+
+    <div class="persona-card">
+      <div class="persona-header">
+        <div class="persona-avatar" style="background:#f3e8ff">🎨</div>
+        <div>
+          <div class="persona-name">Художник / творческий</div>
+          <div class="persona-sub">Нишевый сегмент · Лояльная аудитория</div>
+        </div>
+      </div>
+      <div class="trait-label">Демография</div>
+      <div class="tag-row">
+        <span class="tag tag-purple">35–60 лет</span>
+        <span class="tag tag-purple">художник, травник</span>
+        <span class="tag tag-purple">постоянный гость</span>
+      </div>
+      <div class="trait-label">Интересы</div>
+      <div class="tag-row">
+        <span class="tag tag-purple">Пленэры</span>
+        <span class="tag tag-purple">Фестиваль «Краски Угры»</span>
+        <span class="tag tag-purple">Травничество</span>
+      </div>
+      <div class="trait-label">Цель на сайте</div>
+      <div class="trait-text">Узнать даты фестиваля «Краски Угры», зарегистрироваться или связаться с организаторами.</div>
+      <div class="trait-label">Боль</div>
+      <div class="trait-text">Информация устаревшая или разбросана по страницам. Нет чёткого расписания событий.</div>
+      <div class="trait-label">Цикл решения</div>
+      <div class="trait-text">Давний поклонник места — нужна минимальная информация для принятия решения.</div>
+    </div>
+
+    <div class="persona-card">
+      <div class="persona-header">
+        <div class="persona-avatar" style="background:#ffedd5">🏢</div>
+        <div>
+          <div class="persona-name">Корпоративный клиент</div>
+          <div class="persona-sub">Потенциальный сегмент · HR / организаторы</div>
+        </div>
+      </div>
+      <div class="trait-label">Демография</div>
+      <div class="tag-row">
+        <span class="tag tag-orange">HR-менеджер</span>
+        <span class="tag tag-orange">группа 10–30 чел.</span>
+        <span class="tag tag-orange">B2B</span>
+      </div>
+      <div class="trait-label">Интересы</div>
+      <div class="tag-row">
+        <span class="tag tag-orange">Тимбилдинг</span>
+        <span class="tag tag-orange">Выездные семинары</span>
+        <span class="tag tag-orange">Корпоративный отдых</span>
+      </div>
+      <div class="trait-label">Цель на сайте</div>
+      <div class="trait-text">Оценить вместимость, инфраструктуру, получить КП. Нужно убедить руководство.</div>
+      <div class="trait-label">Боль</div>
+      <div class="trait-text">Нет раздела «Для корпоративных мероприятий», непонятно как забронировать весь комплекс.</div>
+      <div class="trait-label">Цикл решения</div>
+      <div class="trait-text">7–21 день. Согласование с несколькими людьми. Нужны чёткие условия и цены.</div>
+    </div>
+
+  </div>
+
+  <p class="section-title">Боли и потребности</p>
+  <div class="two-col">
+    <div class="card">
+      <h4>😣 Ключевые боли пользователя</h4>
+      <div class="pain-item"><div class="dot" style="background:#ef4444"></div>Нет онлайн-бронирования — нужно звонить в рабочее время</div>
+      <div class="pain-item"><div class="dot" style="background:#ef4444"></div>Непонятны цены и наличие мест без звонка</div>
+      <div class="pain-item"><div class="dot" style="background:#ef4444"></div>Устаревший контент создаёт сомнения — «а работают ли они?»</div>
+      <div class="pain-item"><div class="dot" style="background:#f97316"></div>12 домиков без сравнения — трудно выбрать</div>
+      <div class="pain-item"><div class="dot" style="background:#f97316"></div>Сложно понять, подходит ли место для конкретного запроса</div>
+      <div class="pain-item"><div class="dot" style="background:#eab308"></div>Нет расписания событий и активностей</div>
+    </div>
+    <div class="card">
+      <h4>✅ Ключевые потребности</h4>
+      <div class="pain-item"><div class="dot" style="background:#22c55e"></div>Быстро понять цену и наличие мест</div>
+      <div class="pain-item"><div class="dot" style="background:#22c55e"></div>Убедиться, что место безопасно и красиво (фото!)</div>
+      <div class="pain-item"><div class="dot" style="background:#22c55e"></div>Почитать реальные отзывы таких же гостей</div>
+      <div class="pain-item"><div class="dot" style="background:#3b82f6"></div>Оставить заявку в удобное время (не только 9–18)</div>
+      <div class="pain-item"><div class="dot" style="background:#3b82f6"></div>Понять, как добраться (карта, схема)</div>
+      <div class="pain-item"><div class="dot" style="background:#a855f7"></div>Найти под свой запрос (семья / группа / творчество)</div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     TAB 2 — USER FLOW
+════════════════════════════════════════════════ -->
+<div id="flow" class="panel">
+<div class="wrapper">
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-box" style="background:#1e293b; border-color:#1e293b"></div>Точка входа</div>
+    <div class="legend-item"><div class="legend-box" style="background:#eff6ff; border-color:#bfdbfe"></div>Страница</div>
+    <div class="legend-item"><div class="legend-box" style="background:#fef9c3; border-color:#fde68a"></div>Решение</div>
+    <div class="legend-item"><div class="legend-box" style="background:#f3e8ff; border-color:#d8b4fe"></div>Доп. шаг</div>
+    <div class="legend-item"><div class="legend-box" style="background:#dcfce7; border-color:#86efac"></div>CTA / Конверсия</div>
+    <div class="legend-item"><div class="legend-box" style="background:#fee2e2; border-color:#fca5a5"></div>Точка выпадения</div>
+  </div>
+
+  <div class="flow-container">
+  <div class="flow">
+
+    <!-- ENTRIES -->
+    <p class="section-title" style="margin-bottom:8px">Точки входа</p>
+    <div class="row">
+      <div class="node node-entry">🔍 Поиск<div class="node-sub">«отдых на Угре», «база Калуга»</div></div>
+      <div class="arr">·</div>
+      <div class="node node-entry">📱 ВКонтакте<div class="node-sub">Пост, репост, рекомендация</div></div>
+      <div class="arr">·</div>
+      <div class="node node-entry">👥 Сарафан<div class="node-sub">Совет друзей</div></div>
+      <div class="arr">·</div>
+      <div class="node node-entry">🏅 Booking<div class="node-sub">Отзыв, награда 2021</div></div>
+    </div>
+
+    <div class="arr-down">↓</div>
+
+    <!-- HOMEPAGE -->
+    <div class="row">
+      <div class="node node-page" style="min-width:190px">🏠 Главная страница<div class="node-sub">Обзор, фото, цены от 1000 р.</div></div>
+    </div>
+
+    <div class="arr-down">↓ <span class="arr-label">пользователь изучает</span></div>
+
+    <!-- SECOND LEVEL -->
+    <div class="row">
+      <div class="node node-page">📖 О месте<div class="node-sub">Нац. парк, природа</div></div>
+      <div class="arr">→</div>
+      <div class="node node-page">🏡 Домики<div class="node-sub">12 вариантов жилья</div></div>
+      <div class="arr">→</div>
+      <div class="node node-page">🎯 Услуги<div class="node-sub">Рыбалка, сплавы, баня…</div></div>
+      <div class="arr">→</div>
+      <div class="node node-page">⭐ Отзывы<div class="node-sub">Социальное доказательство</div></div>
+    </div>
+
+    <div class="arr-down">↓ <span class="arr-label">первое решение</span></div>
+
+    <!-- DECISION 1 -->
+    <div class="row">
+      <div class="node node-dec" style="min-width:200px">❓ Мне подходит?<div class="node-sub">Цена? Даты? Состав группы?</div></div>
+    </div>
+
+    <div class="row" style="gap:60px; margin-top:6px">
+      <div class="col">
+        <div class="arr-label" style="color:#b91c1c">↙ Нет — нет нужной инфо</div>
+        <div class="node node-exit">🚪 Ушёл<div class="node-sub">Нет ответа на вопрос</div></div>
+      </div>
+      <div class="col">
+        <div class="arr-label" style="color:#15803d">↓ Да — хочу узнать больше</div>
+      </div>
+    </div>
+
+    <div class="arr-down">↓</div>
+
+    <!-- DEEP DIVE -->
+    <div class="row">
+      <div class="node node-action">📷 Карточка домика<div class="node-sub">Фото, описание, вместимость</div></div>
+      <div class="arr">→</div>
+      <div class="node node-action">🎪 Страница услуги<div class="node-sub">Подробности активности</div></div>
+      <div class="arr">→</div>
+      <div class="node node-action">🗺 Как добраться<div class="node-sub">Схема, расстояние</div></div>
+    </div>
+
+    <div class="arr-down">↓ <span class="arr-label">второе решение</span></div>
+
+    <!-- DECISION 2 -->
+    <div class="row">
+      <div class="node node-dec" style="min-width:200px">💭 Готов связаться?<div class="node-sub">Убеждён? Есть доверие?</div></div>
+    </div>
+
+    <div class="row" style="gap:60px; margin-top:6px">
+      <div class="col">
+        <div class="arr-label" style="color:#b91c1c">↙ Ещё не готов</div>
+        <div class="node node-exit">🔄 Повторный визит<div class="node-sub">Уходит, возвращается</div></div>
+      </div>
+      <div class="col">
+        <div class="arr-label" style="color:#15803d">↓ Готов!</div>
+      </div>
+    </div>
+
+    <div class="arr-down">↓</div>
+
+    <!-- CONTACT PAGE -->
+    <div class="row">
+      <div class="node node-page" style="min-width:170px">📞 Страница «Контакты»<div class="node-sub">Телефон, email, карта</div></div>
+    </div>
+
+    <div class="arr-down">↓ <span class="arr-label">целевое действие — CTA</span></div>
+
+    <!-- CTA -->
+    <div class="row">
+      <div class="node node-cta">📞 Звонок<div class="node-sub">+7 920 887-11-84</div></div>
+      <div class="arr" style="font-size:13px">или</div>
+      <div class="node node-cta">✉️ Email<div class="node-sub">ieriomichievs@mail.ru</div></div>
+      <div class="arr" style="font-size:13px">или</div>
+      <div class="node node-cta">💬 ВКонтакте<div class="node-sub">Личное сообщение</div></div>
+    </div>
+
+    <div class="arr-down">↓</div>
+
+    <!-- WIN -->
+    <div class="row">
+      <div class="node node-win">✅ Бронирование подтверждено<div class="node-sub">Договорились о датах и условиях</div></div>
+    </div>
+
+  </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     TAB 3 — ТОЧКИ ВЫПАДЕНИЯ
+════════════════════════════════════════════════ -->
+<div id="drops" class="panel">
+<div class="wrapper">
+
+  <p class="section-title">Где пользователь уходит и почему</p>
+  <div class="drop-list">
+
+    <div class="drop-item">
+      <div class="drop-num">01</div>
+      <div class="drop-body">
+        <div class="severity sev-high">🔴 Критично</div>
+        <div class="drop-title">Нет формы заявки / онлайн-брони</div>
+        <div class="drop-desc">Единственный способ связаться — позвонить или написать email вручную. Пользователь, готовый бронировать в воскресенье вечером, уходит к конкуренту, у которого есть форма. Это самая крупная точка потери конверсии.</div>
+      </div>
+    </div>
+
+    <div class="drop-item">
+      <div class="drop-num">02</div>
+      <div class="drop-body">
+        <div class="severity sev-high">🔴 Критично</div>
+        <div class="drop-title">Нет цен и расписания на страницах услуг</div>
+        <div class="drop-desc">На страницах сплавов, семинаров, джиппинга — ни цен, ни дат. Пользователь не может принять решение без звонка. Он уходит искать ответ в поиске или идёт к конкурентам.</div>
+      </div>
+    </div>
+
+    <div class="drop-item">
+      <div class="drop-num">03</div>
+      <div class="drop-body">
+        <div class="severity sev-high">🔴 Критично</div>
+        <div class="drop-title">Устаревший контент 2016–2020 годов</div>
+        <div class="drop-desc">На страницах фестивалей и новостей — материалы 4–9-летней давности. Пользователь думает: «сайт заброшен, база закрыта?» — и теряет доверие. Последняя новость от января 2025, но раздел фестивалей остановился на 2020.</div>
+      </div>
+    </div>
+
+    <div class="drop-item">
+      <div class="drop-num">04</div>
+      <div class="drop-body">
+        <div class="severity sev-med">🟠 Важно</div>
+        <div class="drop-title">Слабый первый экран — нет главного CTA</div>
+        <div class="drop-desc">На главной странице нет чёткого призыва к действию. Пользователь видит много текста и описаний, но не понимает, куда нажать первым делом. Кнопки «Забронировать» или «Узнать цену» отсутствуют.</div>
+      </div>
+    </div>
+
+    <div class="drop-item">
+      <div class="drop-num">05</div>
+      <div class="drop-body">
+        <div class="severity sev-med">🟠 Важно</div>
+        <div class="drop-title">12 домиков без сравнения и фильтра</div>
+        <div class="drop-desc">Пользователь перегружен выбором. Нет таблицы сравнения, нет фильтра по цене / вместимости / сезону. Приходится читать 12 отдельных страниц подряд — классический «паралич выбора».</div>
+      </div>
+    </div>
+
+    <div class="drop-item">
+      <div class="drop-num">06</div>
+      <div class="drop-body">
+        <div class="severity sev-low">🟡 Желательно</div>
+        <div class="drop-title">Нет мобильной версии (предположительно)</div>
+        <div class="drop-desc">Сайт на WordPress-теме 2014–2017 годов. Активный турист ищет со смартфона в дороге — если интерфейс неудобен на мобильном, он закрывает страницу и пишет в VK напрямую.</div>
+      </div>
+    </div>
+
+    <div class="drop-item">
+      <div class="drop-num">07</div>
+      <div class="drop-body">
+        <div class="severity sev-low">🟡 Желательно</div>
+        <div class="drop-title">Отзывы скрыты на отдельной странице</div>
+        <div class="drop-desc">Социальное доказательство — один из главных факторов доверия для этой аудитории. Отзывы вынесены на отдельную страницу вместо того, чтобы быть на главной и карточках домиков.</div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     TAB 4 — АНАЛИТИКА
+════════════════════════════════════════════════ -->
+<div id="notes" class="panel">
+<div class="wrapper">
+
+  <p class="section-title">Обоснование структуры и выводы</p>
+  <div class="note-grid">
+
+    <div class="note-card" style="border-color:#2563eb">
+      <h4>🏗 Почему такая структура Flow?</h4>
+      <p>Сайт — инструмент убеждения, а не витрина. Главное путешествие идёт по цепочке «узнал → заинтересовался → поверил → позвонил». Поставлено два узла решения: сначала «подходит ли мне?» (фильтр релевантности), затем «готов ли я связаться?» (фильтр доверия). Между ними — контент, работающий как аргументы убеждения.</p>
+    </div>
+
+    <div class="note-card" style="border-color:#15803d">
+      <h4>🔍 Ключевой инсайт о поведении</h4>
+      <p>Основной пользователь — не импульсивный покупатель. Он планирует заранее, сравнивает, советуется с семьёй. Цикл принятия решения — 3–7 дней. Поэтому сайт должен быть «убеждающим»: реальные фото, отзывы, чёткие цены — важнее скидочных баннеров и счётчиков обратного отсчёта.</p>
+    </div>
+
+    <div class="note-card" style="border-color:#7c3aed">
+      <h4>➕ Что добавлено в Flow</h4>
+      <p>Добавлен «Повторный визит» — большинство пользователей не конвертируются с первого касания, особенно в туризме. Добавлен вход через Booking.com/агрегаторы — по логике контента (награда Booking 2021) это реальный источник трафика.</p>
+    </div>
+
+    <div class="note-card" style="border-color:#c2410c">
+      <h4>✂️ Что убрано / упрощено</h4>
+      <p>Из основного Flow убраны страницы архивных фестивалей (2016–2020) — это контент для лояльных, а не для новых пользователей. В новом сайте их лучше спрятать в блог/архив. Также убраны дублирующие http/https ссылки — технический мусор.</p>
+    </div>
+
+    <div class="note-card" style="border-color:#0891b2">
+      <h4>📋 Рекомендации для нового сайта</h4>
+      <ul>
+        <li>Форма быстрого запроса на главной («Выбрать даты»)</li>
+        <li>Карточки домиков с ценой и вместимостью в одном месте</li>
+        <li>Актуальные новости / даты событий 2024–2026</li>
+        <li>Раздел «Корпоративным» отдельно</li>
+        <li>Отзывы вынести на главную (с Booking, Google)</li>
+        <li>Сравнительная таблица домиков</li>
+      </ul>
+    </div>
+
+    <div class="note-card" style="border-color:#854d0e">
+      <h4>🎯 Целевое действие (конверсия)</h4>
+      <p>Телефонный звонок или заявка через форму — реальная конверсия для данной усадьбы. Онлайн-оплата не нужна (нет PMS-системы). Все CTA должны вести к одному: «Позвоните нам» или «Оставьте заявку». Всё остальное — контент для убеждения на пути к этому действию.</p>
+    </div>
+
+  </div>
+
+</div>
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <p>UX-анализ сайта <a href="https://urodnika.ru" target="_blank">urodnika.ru</a> · Подготовлено в Cowork режиме Claude · Май 2026</p>
+</footer>
+
+<script>
+  function show(id, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+</script>
+
+</body>
+</html>
